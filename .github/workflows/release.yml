@@ -2,7 +2,7 @@ name: "Publish Release"
 on:
   push:
     branches:
-      - main # Ana dalınızın adı farklıysa (master gibi) değiştirin
+      - main
 
 jobs:
   publish-tauri:
@@ -11,7 +11,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        platform: [macos-latest, ubuntu-22.04, windows-latest]
+        include:
+          - platform: 'macos-latest'
+            args: '--target universal-apple-darwin'
+          - platform: 'ubuntu-22.04'
+            args: ''
+          - platform: 'windows-latest'
+            args: ''
 
     runs-on: ${{ matrix.platform }}
     steps:
@@ -29,12 +35,13 @@ jobs:
           sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.0-dev libappindicator3-dev librsvg2-dev patchelf
       - name: install frontend dependencies
         run: npm install
-      - uses: tauri-apps/tauri-action@v0
+      - uses: tauri-apps/tauri-action@v0.5
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          tagName: app-v__VERSION__ # Versiyonu otomatik alır
+          tagName: app-v__VERSION__
           releaseName: "App v__VERSION__"
           releaseBody: "Otomatik oluşturulan sürüm."
           releaseDraft: true
           prerelease: false
+          args: ${{ matrix.args }}
